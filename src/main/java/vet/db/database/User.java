@@ -38,12 +38,16 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
     public static boolean verifyPassword(String username, String password) {
         List<User> users = Database.query(String.format("SELECT * FROM users WHERE username = %s;", username), User::fromRow);
 
-        if(users.isEmpty()) {
-            System.out.println("WRONG USERNAME");
+        if(users.size() != 1) {
+            System.out.println("got none or multiple users");
             return false;
         }
 
         BCrypt.Result result = BCrypt.verifyer(BCrypt.Version.VERSION_2Y).verify(password.getBytes(StandardCharsets.UTF_8), users.get(0).passwordHash.getBytes(StandardCharsets.UTF_8));
         return result.verified;
+    }
+
+    public static boolean isEmployee(String username) {
+        return false;
     }
 }

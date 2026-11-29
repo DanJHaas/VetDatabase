@@ -57,7 +57,7 @@ public interface Database {
              Statement stmt = conn.createStatement()) {
              stmt.executeUpdate(query);
          } catch (SQLException e) {
-             System.out.println(e.getMessage());
+             System.out.println(String.format("%s\n[USER QUERY] %s", e.getMessage(), query));
 //             throw new RuntimeException(e);
          }
     }

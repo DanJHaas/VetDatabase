@@ -50,7 +50,7 @@ CREATE TABLE patients(
     patient_id         	INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id			   	INTEGER,
     first_name      	VARCHAR(50) NOT NULL,
-    last_name       	VARCHAR(50) NOT NULL,
+    last_name       	VARCHAR(50),
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 
 );

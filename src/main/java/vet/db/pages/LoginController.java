@@ -1,15 +1,10 @@
 package vet.db.pages;
-import com.sun.tools.javac.Main;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 
-import java.util.List;
-
 import javafx.scene.control.TextField;
 import vet.db.MainApp;
-import vet.db.database.Database;
 import vet.db.database.User;
 
 /* This file is the controller for the Login page */
@@ -40,9 +35,12 @@ public class LoginController {
         }
 
         boolean shouldLogin = User.verifyPassword(username.getText(), password.getText());
+
         if(shouldLogin || BYPASS_LOGIN) {
             MainApp.getStage().setScene(new Scene(mainPage.getPage()));
             MainApp.getStage().show();
+
+            // load different scene if user is an employee
         } else {
             // display a text label below the login fields for user knowledge
             System.out.println("WRONG PASSWORD OR USERNAME");
