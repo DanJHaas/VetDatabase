@@ -37,7 +37,7 @@ public interface Database {
             }
             return results;
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println(String.format("%s\n[USER QUERY] %s", e.getMessage(), query));
             return new ArrayList<>();
 
             // I am not sure if I want to crash the software for a query error

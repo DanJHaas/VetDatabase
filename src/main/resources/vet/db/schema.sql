@@ -29,16 +29,11 @@ CREATE TABLE users(
     FOREIGN KEY (clinic_id) REFERENCES clinics(clinic_id)
 );
 
-
 CREATE TABLE employees(
     employee_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    clinic_id 		INTEGER,
-    first_name      VARCHAR(50) NOT NULL,
-    last_name       VARCHAR(50) NOT NULL,
-    phone_number    VARCHAR(12) NOT NULL,
+    user_id 		INTEGER,
     schedule    	VARCHAR(200),
-    FOREIGN KEY (clinic_id) REFERENCES clinics(clinic_id)
-
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
 CREATE TABLE items(
@@ -81,3 +76,6 @@ CREATE TABLE invoices(
 );
 
 
+-- INSERT INTO clinics(name, address, phone_number) VALUES 
+-- ('pet central', '312 makeitup ave', '111-555-5555'),
+-- ('care palace', '342 parade st', '222-555-5555');

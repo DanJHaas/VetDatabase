@@ -1,7 +1,11 @@
 package vet.db.database;
 
+import at.favre.lib.crypto.bcrypt.BCrypt;
+
+import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Locale;
 
 public record User(int userId, int clinicId, String firstName, String lastName, String username, String passwordHash, String phoneNumber, String email, double currentBill) {
@@ -22,7 +26,24 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         );
     }
 
-    public static void add(int clinicId, String firstName, String lastName, String username, String passwordHash, String phoneNumber, String email, double currentBill) {
-        Database.update(String.format(Locale.ROOT, prompt, clinicId, firstName, lastName, username, passwordHash, phoneNumber, email, currentBill));
+    public static void add(int clinicId, String firstName, String lastName, String username, String password, String phoneNumber, String email, double currentBill) {
+
+        byte[] hash = BCrypt.with(BCrypt.Version.VERSION_2Y).hash(12, password.getBytes(StandardCharsets.UTF_8));
+        String storedHash = new String(hash, StandardCharsets.UTF_8);
+
+        Database.update(String.format(Locale.ROOT, prompt, clinicId, firstName, lastName, username, storedHash, phoneNumber, email, currentBill));
+    }
+
+
+    public static boolean verifyPassword(String username, String password) {
+        List<User> users = Database.query(String.format("SELECT * FROM users WHERE username = %s;", username), User::fromRow);
+
+        if(users.isEmpty()) {
+            System.out.println("WRONG USERNAME");
+            return false;
+        }
+
+        BCrypt.Result result = BCrypt.verifyer(BCrypt.Version.VERSION_2Y).verify(password.getBytes(StandardCharsets.UTF_8), users.get(0).passwordHash.getBytes(StandardCharsets.UTF_8));
+        return result.verified;
     }
 }

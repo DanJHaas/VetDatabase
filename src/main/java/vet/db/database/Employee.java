@@ -4,21 +4,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
 
-public record Employee(int employeeId, int clinicId, String firstName, String lastName, String phoneNumber, String schedule) {
+public record Employee(int employeeId, int userId, String schedule) {
 
-    private static final String prompt = "insert into employees(clinic_id, first_name, last_name, phone_number, schedule) values ('%d', '%s', '%s', '%s', '%s');";
+    private static final String prompt = "insert into employees(user_id, schedule) values ('%d', '%s');";
 
     public static Employee fromRow(ResultSet rs) throws SQLException {
         return new Employee(
                 rs.getInt("employee_id"),
-                rs.getInt("clinic_id"),
-                rs.getString("first_name"),
-                rs.getString("last_name"),
-                rs.getString("phone_number"),
+                rs.getInt("user_id"),
                 rs.getString("schedule")
         );
     }
-    public static void add(int clinicId, String firstName, String lastName, String phoneNumber, String schedule) {
-        Database.update(String.format(Locale.ROOT, prompt, clinicId, firstName, lastName, phoneNumber, schedule));
+    public static void add(int userId, String schedule) {
+        Database.update(String.format(Locale.ROOT, prompt, userId, schedule));
     }
+
+
+
 }

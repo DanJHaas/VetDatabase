@@ -15,11 +15,15 @@ public class MainApp extends Application {
 
     public final static int appWidth = 960;
     public final static int appHeight = 540;
+    private static Stage mainStage;
 
+    public static Stage getStage() {
+        return mainStage;
+    }
 
     @Override
     public void start(Stage stage) {
-
+        mainStage = stage;
 
         // example data base query and update
         Database.tryParseSchema("schema.sql");
@@ -64,7 +68,8 @@ public class MainApp extends Application {
         * */
         //TODO: make a dataclass that holds the overall state of the program
 
-        UIPage page = new UIPage("main");
+//        UIPage page = new UIPage("main");
+        UIPage page = new UIPage("login");
         Scene sc = new Scene(page.getPage(), appWidth, appHeight);
 
 
