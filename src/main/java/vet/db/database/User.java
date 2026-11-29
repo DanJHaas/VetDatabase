@@ -36,7 +36,7 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
 
 
     public static boolean verifyPassword(String username, String password) {
-        List<User> users = Database.query(String.format("SELECT * FROM users WHERE username = %s;", username), User::fromRow);
+        List<User> users = Database.query(String.format("SELECT * FROM users WHERE username = '%s';", username), User::fromRow);
 
         if(users.size() != 1) {
             System.out.println("got none or multiple users");
@@ -48,6 +48,13 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
     }
 
     public static boolean isEmployee(String username) {
-        return false;
+        List<Employee> employees = Database.query(String.format("SELECT * FROM employees JOIN users ON employees.user_id = users.user_id WHERE username = '%s';", username), Employee::fromRow);
+
+        if(employees.size() != 1) {
+            System.out.println("got none or multiple users");
+            return false;
+        }
+
+        return true;
     }
 }

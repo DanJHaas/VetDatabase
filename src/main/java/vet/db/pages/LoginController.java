@@ -27,7 +27,7 @@ public class LoginController {
 
     @FXML
     private void loginSubmit() {
-        boolean BYPASS_LOGIN = true;
+        boolean BYPASS_LOGIN = false;
 
         if((username.getText().isBlank() || password.getText().isBlank()) && !BYPASS_LOGIN) {
             System.out.println("No username or password entered");
@@ -37,10 +37,15 @@ public class LoginController {
         boolean shouldLogin = User.verifyPassword(username.getText(), password.getText());
 
         if(shouldLogin || BYPASS_LOGIN) {
+
+            if(User.isEmployee(username.getText())) {
+                // load different scene if user is an employee
+                System.out.println(String.format("User %s is an employee", username.getText()));
+            }
+
             MainApp.getStage().setScene(new Scene(mainPage.getPage()));
             MainApp.getStage().show();
 
-            // load different scene if user is an employee
         } else {
             // display a text label below the login fields for user knowledge
             System.out.println("WRONG PASSWORD OR USERNAME");
