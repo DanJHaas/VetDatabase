@@ -45,7 +45,6 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -54,15 +53,14 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<StackPane fx:id="rootWindow" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.pages.MainPage">
+<StackPane fx:id="rootWindow" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.pages.UserController">
    <children>
       <Group fx:id="rootGroup">
          <children>
             <VBox minHeight="540.0" minWidth="960.0" stylesheets="@app.css">
                <children>
-                  <MenuBar VBox.vgrow="NEVER" id="topBar">
-                     <menus><!-- Top bar menus -->
+                  <MenuBar id="topBar" VBox.vgrow="NEVER">
+                     <menus>
                         <Menu mnemonicParsing="false" text="File">
                            <items>
                               <MenuItem mnemonicParsing="false" text="New" />
@@ -102,11 +100,11 @@
                   </MenuBar>
                   <SplitPane dividerPositions="0.20426065162907267" minWidth="800.0" nodeOrientation="LEFT_TO_RIGHT" VBox.vgrow="ALWAYS">
                      <items>
-                        <AnchorPane maxWidth="160.0" minWidth="0.0" prefWidth="160.0" SplitPane.resizableWithParent="false" id="leftPane">
+                        <AnchorPane id="leftPane" maxWidth="160.0" minWidth="0.0" prefWidth="160.0" SplitPane.resizableWithParent="false">
                            <children>
                               <VBox alignment="TOP_CENTER" maxWidth="200.0" nodeOrientation="LEFT_TO_RIGHT" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                  <children>
-                                    <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Not Sure">
+                                    <Button fx:id="logOutBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Log Out">
                                        <VBox.margin>
                                           <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                        </VBox.margin>
@@ -114,7 +112,7 @@
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
                                     </Button>
-                                    <Button layoutX="10.0" layoutY="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="What to">
+                                    <Button layoutX="10.0" layoutY="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="UNUSED">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
@@ -122,7 +120,7 @@
                                           <Insets bottom="5.0" left="5.0" right="5.0" />
                                        </VBox.margin>
                                     </Button>
-                                    <Button layoutX="10.0" layoutY="35.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="do with">
+                                    <Button layoutX="10.0" layoutY="35.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="UNUSED">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
@@ -130,7 +128,7 @@
                                           <Insets bottom="5.0" left="5.0" right="5.0" />
                                        </VBox.margin>
                                     </Button>
-                                    <Button layoutX="10.0" layoutY="60.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="these Buttons">
+                                    <Button layoutX="10.0" layoutY="60.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="UNUSED">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
@@ -145,10 +143,27 @@
                               </VBox>
                            </children>
                         </AnchorPane>
-                        <AnchorPane minHeight="300.0" minWidth="200.0" prefHeight="300.0" prefWidth="200.0" id="middlePane">
+                        <AnchorPane id="middlePane" minHeight="300.0" minWidth="200.0" prefHeight="300.0" prefWidth="200.0">
                            <children>
-                              <TabPane prefHeight="200.0" tabClosingPolicy="UNAVAILABLE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" id="tabPane">
+                              <TabPane id="tabPane" prefHeight="200.0" tabClosingPolicy="UNAVAILABLE" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                  <tabs>
+                                    <Tab text="Appointments">
+                                       <content>
+                                          <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                                             <children>
+                                                <ScrollPane fitToHeight="false" fitToWidth="true" pannable="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="0.0">
+                                                   <content>
+                                                      <VBox fx:id="apt2" prefHeight="-1" prefWidth="100.0">
+                                                         <padding>
+                                                            <Insets top="-15.0" />
+                                                         </padding>
+                                                      </VBox>
+                                                   </content>
+                                                </ScrollPane>
+                                             </children>
+                                          </AnchorPane>
+                                       </content>
+                                    </Tab>
                                     <Tab text="Button Test">
                                        <content>
                                           <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
@@ -173,34 +188,6 @@
                                                       <Button fx:id="btn2" contentDisplay="CENTER" layoutX="93.0" layoutY="44.0" maxWidth="100.0" mnemonicParsing="false" scaleX="2.0" scaleY="2.0" text="Make an Entry" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.valignment="CENTER" />
                                                    </children>
                                                 </GridPane>
-                                             </children>
-                                          </AnchorPane>
-                                       </content>
-                                    </Tab>
-                                    <Tab text="Scollable Dropdown test">
-                                       <content>
-                                          <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                             <children>
-                                                <ScrollPane fitToHeight="false" fitToWidth="true" pannable="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="0.0">
-                                                   <content>
-                                                      <VBox fx:id="apt2" prefHeight="-1" prefWidth="100.0">
-                                                         <children>
-                                                            <TitledPane expanded="false" text="untitled">
-                                                               <content>
-                                                                  <AnchorPane maxHeight="200.0" minHeight="0.0" minWidth="0.0">
-                                                                     <children>
-                                                                        <Button mnemonicParsing="false" text="Button" />
-                                                                     </children>
-                                                                  </AnchorPane>
-                                                               </content>
-                                                            </TitledPane>
-                                                         </children>
-                                                         <padding>
-                                                            <Insets top="-15.0" />
-                                                         </padding>
-                                                      </VBox>
-                                                   </content>
-                                                </ScrollPane>
                                              </children>
                                           </AnchorPane>
                                        </content>

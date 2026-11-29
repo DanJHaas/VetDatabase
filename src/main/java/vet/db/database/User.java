@@ -39,11 +39,11 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         List<User> users = Database.query(String.format("SELECT * FROM users WHERE username = '%s';", username), User::fromRow);
 
         if(users.size() != 1) {
-            System.out.println("got none or multiple users");
+            System.out.println("[PASSWORD] got none or multiple users");
             return false;
         }
 
-        BCrypt.Result result = BCrypt.verifyer(BCrypt.Version.VERSION_2Y).verify(password.getBytes(StandardCharsets.UTF_8), users.get(0).passwordHash.getBytes(StandardCharsets.UTF_8));
+        BCrypt.Result result = BCrypt.verifyer(BCrypt.Version.VERSION_2Y).verify(password.getBytes(StandardCharsets.UTF_8), users.getFirst().passwordHash.getBytes(StandardCharsets.UTF_8));
         return result.verified;
     }
 
@@ -51,7 +51,7 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         List<Employee> employees = Database.query(String.format("SELECT * FROM employees JOIN users ON employees.user_id = users.user_id WHERE username = '%s';", username), Employee::fromRow);
 
         if(employees.size() != 1) {
-            System.out.println("got none or multiple users");
+            System.out.println("[EMPLOYEE] got none or multiple users");
             return false;
         }
 

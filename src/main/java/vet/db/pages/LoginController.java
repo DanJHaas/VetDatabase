@@ -1,20 +1,20 @@
 package vet.db.pages;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 
 import javafx.scene.control.TextField;
-import vet.db.MainApp;
+import vet.db.AppState;
 import vet.db.database.User;
 
 /* This file is the controller for the Login page */
 
 public class LoginController {
-    @FXML
-    private TextField username;
-    @FXML
-    private TextField password;
+    private static final AppState appState = AppState.getInstance();
 
+    @FXML
+    private TextField usernameTF;
+    @FXML
+    private TextField passwordTF;
     @FXML
     private Button submitButton;
     private final UIPage mainPage = new UIPage("main");
@@ -27,24 +27,28 @@ public class LoginController {
 
     @FXML
     private void loginSubmit() {
-        boolean BYPASS_LOGIN = false;
+        String username = usernameTF.getText();
+        String password = passwordTF.getText();
+        boolean BYPASS_LOGIN = true;
 
-        if((username.getText().isBlank() || password.getText().isBlank()) && !BYPASS_LOGIN) {
+        if((username.isBlank() || password.isBlank()) && !BYPASS_LOGIN) {
             System.out.println("No username or password entered");
             return;
         }
 
-        boolean shouldLogin = User.verifyPassword(username.getText(), password.getText());
+        boolean shouldLogin = User.verifyPassword(username, password);
 
         if(shouldLogin || BYPASS_LOGIN) {
-
-            if(User.isEmployee(username.getText())) {
+            
+            appState.setUser(username);
+            if(User.isEmployee(username)) {
                 // load different scene if user is an employee
-                System.out.println(String.format("User %s is an employee", username.getText()));
+                System.out.printf("User %s is an employee%n", username);
+                appState.switchPage(AppState.pageEmployee);
+            } else {
+                appState.switchPage(AppState.pageUser);
             }
 
-            MainApp.getStage().setScene(new Scene(mainPage.getPage()));
-            MainApp.getStage().show();
 
         } else {
             // display a text label below the login fields for user knowledge

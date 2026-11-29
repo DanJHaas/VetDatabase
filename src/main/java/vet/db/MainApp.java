@@ -1,13 +1,10 @@
 package vet.db;
 
-import at.favre.lib.crypto.bcrypt.BCrypt;
 import javafx.application.Application;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 import vet.db.database.*;
-import vet.db.pages.UIPage;
 
-import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 
 public class MainApp extends Application {
@@ -15,6 +12,7 @@ public class MainApp extends Application {
     public final static int appWidth = 960;
     public final static int appHeight = 540;
     private static Stage mainStage;
+    private static final AppState appState = AppState.getInstance();
 
     public static Stage getStage() {
         return mainStage;
@@ -59,10 +57,10 @@ public class MainApp extends Application {
         Patient.add(5, "daisy", "");
         Patient.add(6, "rocky", "");
 
-        Appointment.add(1, 1, "Annual checkup and rabies shot", 1796115600L);
-        Appointment.add(1, 2, "Bandage change", 1796202000L);
-        Appointment.add(2, 4, "Vaccination", 1796288400L);
-        Appointment.add(2, 5, "Wound cleaning", 1796374800L);
+        Appointment.add(1, 1, "Annual checkup and rabies shot", new Date("11/12/2026").getTime());
+        Appointment.add(1, 2, "Bandage change", new Date("11/12/2026").getTime());
+        Appointment.add(2, 4, "Vaccination", new Date("11/12/2026").getTime());
+        Appointment.add(2, 5, "Wound cleaning", new Date("11/12/2026").getTime());
 
         Invoice.add(1, 4, 1, 35.00);
         Invoice.add(1, 1, 4, 0.50);
@@ -81,6 +79,8 @@ public class MainApp extends Application {
             System.out.println(clinic.phoneNumber());
         }
 
+        System.out.println(new Date("11/12/2026").getTime());
+
 
 //        String password = "Password1";
 //        String password_wrong = "Password1";
@@ -93,15 +93,15 @@ public class MainApp extends Application {
 //        System.out.println(result.verified);
 
 
-        UIPage page = new UIPage("login");
-        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
+//        UIPage page = new UIPage("login");
+//        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
 
 
         stage.setMinWidth(appWidth);
         stage.setMinHeight(appHeight);
-
-        stage.setScene(sc);
-        stage.show();
+        appState.switchPage(AppState.pageLogin);
+//        stage.setScene(sc);
+//        stage.show();
 
     }
 

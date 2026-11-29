@@ -9,16 +9,21 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import vet.db.AppState;
 
-import java.io.*;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-public class MainPage implements Initializable {
+public class UserController implements Initializable {
+    private static final AppState appState = AppState.getInstance();
+
 
     // define fxids from SceneBuilder
     public ButtonBase btn1;
     public ButtonBase btn2;
+    public ButtonBase logOutBtn;
     public Group rootGroup;
     public StackPane rootWindow;
     public VBox apt2;
@@ -33,6 +38,7 @@ public class MainPage implements Initializable {
 
         ap.getChildren().add(btn);
         tp.setExpanded(false);
+        tp.setFont(Font.font("Ariel", FontWeight.BOLD, 24.0));
         tp.setText("test");
         tp.setContent(ap);
         return tp;
@@ -62,6 +68,7 @@ public class MainPage implements Initializable {
         rootWindow.widthProperty().addListener((_, _, _) -> updateScale());
         rootWindow.heightProperty().addListener((_, _, _) -> updateScale());
 
+        logOutBtn.setOnAction(_ -> appState.logout());
 
         btn1.setOnAction(_ -> {
             for (int i = 0; i < 20; i++) {
