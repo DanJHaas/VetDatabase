@@ -7,7 +7,7 @@ public class AppState {
 
     private static AppState instance = null;
     public static final UIPage pageLogin = new UIPage("login");
-    public static final UIPage pageUser = new UIPage("main");
+    public static final UIPage pageUser = new UIPage("user");
     public static final UIPage pageEmployee = new UIPage("employee");
 
 

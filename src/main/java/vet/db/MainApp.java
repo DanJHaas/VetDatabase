@@ -22,7 +22,7 @@ public class MainApp extends Application {
     public void start(Stage stage) {
         mainStage = stage;
 
-        // example data base query and update
+        // example database query and update
         Database.tryParseSchema("schema.sql");
         Clinic.add("pet central", "312 makeitup ave", "111-555-5555");
         Clinic.add("care palace", "342 parade st", "222-555-5555");
