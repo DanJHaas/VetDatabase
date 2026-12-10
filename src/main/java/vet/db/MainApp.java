@@ -53,12 +53,16 @@ public class MainApp extends Application {
 
         Patient.add(1, "biscuit", "");
         Patient.add(2, "luna", "");
+        Patient.add(2,"wulfen","");
         Patient.add(3, "max", "");
         Patient.add(5, "daisy", "");
         Patient.add(6, "rocky", "");
 
         Appointment.add(1, 1, "Annual checkup and rabies shot", new Date("11/12/2026").getTime());
         Appointment.add(1, 2, "Bandage change", new Date("11/12/2026").getTime());
+        Appointment.add(1, 2, "Bandage and stiches removal", new Date("11/12/2026").getTime());
+        Appointment.add(1, 2, "Check Up", new Date("11/12/2026").getTime());
+        Appointment.add(1, 3, "Check Up", new Date("11/12/2026").getTime());
         Appointment.add(2, 4, "Vaccination", new Date("11/12/2026").getTime());
         Appointment.add(2, 5, "Wound cleaning", new Date("11/12/2026").getTime());
 

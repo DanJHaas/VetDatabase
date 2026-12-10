@@ -28,6 +28,7 @@ public class AppState {
         currentPage = page;
     }
 
+    public String getUser(){return username;}
     public void setUser(String username) {
         this.username = username;
     }
@@ -36,15 +37,6 @@ public class AppState {
         username = null;
         switchPage(pageLogin);
     }
-
-
-
-
-
-
-
-
-
 
 
 
