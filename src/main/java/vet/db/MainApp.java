@@ -15,8 +15,6 @@ public class MainApp extends Application {
 
     private final static int appWidth = 960;
     private final static int appHeight = 540;
-    public final static int appWidth = 960;
-    public final static int appHeight = 540;
     private static Stage mainStage;
     private static final AppState appState = AppState.getInstance();
 
@@ -34,7 +32,7 @@ public class MainApp extends Application {
     @Override
     public void start(Stage stage) {
 
-
+        mainStage = stage;
         // example database query and update
         Database.tryParseSchema("schema.sql");
         Clinic.add("pet central", "312 makeitup ave", "111-555-5555");
@@ -136,8 +134,8 @@ public class MainApp extends Application {
         stage.setMinWidth(appWidth);
         stage.setMinHeight(appHeight);
         appState.switchPage(AppState.pageLogin);
-//        stage.setScene(sc);
-//        stage.show();
+        //stage.setScene(sc);
+        //stage.show();
 
     }
 

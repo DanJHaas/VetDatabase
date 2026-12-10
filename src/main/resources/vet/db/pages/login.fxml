@@ -9,7 +9,7 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxWidth="-Infinity" minHeight="550.0" minWidth="960.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.loginController">
+
 <AnchorPane maxWidth="-Infinity" minHeight="550.0" minWidth="960.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.pages.LoginController">
    <children>
       <TextField fx:id="username" layoutX="480.0" layoutY="121.0" />
