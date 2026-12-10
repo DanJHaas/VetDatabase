@@ -7,6 +7,7 @@ module VetDB {
     requires bcrypt;
     requires bytes;
     requires org.slf4j;
+    requires jdk.compiler;
 
     opens vet.db to javafx.fxml;
     opens vet.db.pages to javafx.fxml;

@@ -25,6 +25,7 @@ public class UIPage {
             return FXMLLoader.load(Objects.requireNonNull(page));
 
         } catch (IOException e) {
+            System.out.println(e.getMessage());
             throw new RuntimeException(e);
         }
     }

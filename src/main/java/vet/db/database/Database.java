@@ -29,15 +29,15 @@ public interface Database {
         try(Connection conn = DriverManager.getConnection(dbUrl);
             Statement stmt = conn.createStatement()){
 
-            ResultSet rset = stmt.executeQuery(query);
+            ResultSet resultSet = stmt.executeQuery(query);
             List<T> results = new ArrayList<>();
 
-            while(rset.next()){
-                results.add(mapper.map(rset));
+            while(resultSet.next()){
+                results.add(mapper.map(resultSet));
             }
             return results;
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.printf("%s\n[USER QUERY] %s%n", e.getMessage(), query);
             return new ArrayList<>();
 
             // I am not sure if I want to crash the software for a query error
@@ -57,7 +57,7 @@ public interface Database {
              Statement stmt = conn.createStatement()) {
              stmt.executeUpdate(query);
          } catch (SQLException e) {
-             System.out.println(e.getMessage());
+             System.out.printf("%s\n[USER QUERY] %s%n", e.getMessage(), query);
 //             throw new RuntimeException(e);
          }
     }
