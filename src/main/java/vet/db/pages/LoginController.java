@@ -44,6 +44,7 @@ public class LoginController {
             if(User.isEmployee(username)) {
                 // load different scene if user is an employee
                 System.out.printf("User %s is an employee%n", username);
+                appState.setUser(username);
                 appState.switchPage(AppState.pageEmployee);
             } else {
                 appState.switchPage(AppState.pageUser);

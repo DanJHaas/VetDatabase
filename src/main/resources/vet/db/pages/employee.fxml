@@ -104,7 +104,7 @@
                            <children>
                               <VBox alignment="TOP_CENTER" maxWidth="200.0" nodeOrientation="LEFT_TO_RIGHT" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                  <children>
-                                    <Button fx:id="logOutBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Log Out">
+                                    <Button  onAction="#logOut" fx:id="logOutBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Log Out">
                                        <VBox.margin>
                                           <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                        </VBox.margin>
