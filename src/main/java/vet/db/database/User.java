@@ -71,7 +71,7 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
     }
 
     //Returns a userId for
-    private static int getCurrentUserId() throws SQLException {
+    public static int getCurrentUserId() throws SQLException {
         String sql="SELECT user_id FROM users WHERE username = ?";
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
             PreparedStatement stmt = conn.prepareStatement(sql)){
@@ -94,5 +94,6 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         }
         return patients;
     }
+
 
 }

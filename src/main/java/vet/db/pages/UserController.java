@@ -1,5 +1,8 @@
 package vet.db.pages;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -9,11 +12,8 @@ import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.*;
 import javafx.scene.control.MenuItem;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
@@ -29,6 +29,8 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 
+
+
 public class UserController implements Initializable {
     private static final AppState appState = AppState.getInstance();
 
@@ -40,11 +42,23 @@ public class UserController implements Initializable {
     public Group rootGroup;
     public StackPane rootWindow;
     public VBox apt2;
+    public Label username;
+    public Label accountHolder;
+    public Label petsLabel;
+    public Label phoneNumber;
+    public Button updatePhone;
+    public boolean updatePressed = false;
+    public TextField updatePhoneEditor = new TextField();
+    public Label email;
+    public Label currentTotal;
+    public Label displayInfo;
+    public VBox petsList;
+    public HBox phoneParent;
 
     // example of adding entries to the expandable boxes
     // under the dropdown example tab
     // see buttons in the initialize() function below
-    private TitledPane makePane() {
+    /*private TitledPane makePane() {
         TitledPane tp = new TitledPane();
         AnchorPane ap = new AnchorPane();
         Button btn = new Button("The Fun");
@@ -55,7 +69,7 @@ public class UserController implements Initializable {
         tp.setText("test");
         tp.setContent(ap);
         return tp;
-    }
+    }*/
 
 
 
@@ -83,6 +97,7 @@ public class UserController implements Initializable {
         rootWindow.heightProperty().addListener((_, _, _) -> updateScale());
         try {
             createAppointmentCards();
+            populateOverviewPage();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -90,20 +105,7 @@ public class UserController implements Initializable {
 
         logOutBtn.setOnAction(_ -> appState.logout());
 
-        btn1.setOnAction(_ -> {
-            for (int i = 0; i < 20; i++) {
-                apt2.getChildren().add(makePane());
-            }
-            System.out.println("Button1!");
-        });
-
-        btn2.setOnAction(_ -> {
-            apt2.getChildren().add(makePane());
-            System.out.println("Button2!");
-        });
     }
-
-
 
     //grabs all appointments for a user that logs in.
     public ArrayList<Appointment> getAppointments(int patientId) throws SQLException {
@@ -187,4 +189,60 @@ public class UserController implements Initializable {
         }
 
         }
+
+    public void populateOverviewPage() throws SQLException{
+        User user = User.getUser( User.getCurrentUserId());
+        username.setText(user.username());
+        accountHolder.setText(user.firstName() + " " + user.lastName());
+        phoneNumber.setText(user.phoneNumber());
+        email.setText(user.email());
+
+        //initiate list to get the pets.
+        ArrayList<Integer> idList = User.getPatients(appState.getUser());
+        for (int id : idList){
+            Label label = new Label(Patient.getPatientName(id));
+            label.prefWidthProperty().bind(petsList.widthProperty().multiply(2.0 / 3.0));
+            label.setMaxWidth(Region.USE_PREF_SIZE);
+            label.setStyle("-fx-background-color: #f0f0f0; " +
+                    "-fx-border-color: black; " +
+                    "-fx-border-style: solid; " +
+                    "-fx-border-width: 2; " +
+                    "-fx-font-weight: bold; " +
+                    "-fx-padding: 10;");
+            petsList.getChildren().add(label);
+        }
+
+
+
     }
+
+    //Very simply lets user update their phone number. Could add a second number later.
+    public void updatePhone(ActionEvent actionEvent) throws SQLException {
+        if(!updatePressed) {
+            updatePressed = true;
+            updatePhoneEditor.setText(phoneNumber.getText());
+            int index = phoneParent.getChildren().indexOf(phoneNumber);
+            phoneParent.getChildren().set(index,updatePhoneEditor);
+            updatePhone.setText("Confirm");
+        }else{
+            if(validatePhone(updatePhoneEditor.getText())){
+                //Run a update query and change the phone number.
+                phoneNumber.setText(updatePhoneEditor.getText());
+                updatePressed = false;
+                int index = phoneParent.getChildren().indexOf(updatePhoneEditor);
+                phoneParent.getChildren().set(index,phoneNumber);
+                updatePhone.setText("Update");
+            }else{
+                updatePhoneEditor.clear();
+                updatePhoneEditor.setPromptText("000-000-0000");
+            }
+
+        }
+
+    }
+    public boolean validatePhone(String phone){
+        return phone.matches("\\d{3}-\\d{3}-\\d{4}");
+    }
+}
+
+
