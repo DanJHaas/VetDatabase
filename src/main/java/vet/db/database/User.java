@@ -59,8 +59,6 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
 
         return true;
     }
-
-
     //Checks the number is valid for a standard 000-000-0000 number and then
     //it updates the number in the database.
     public static void updatePhoneNumber(int userId,String phoneNumber){
@@ -117,5 +115,25 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         return patients;
     }
 
+
+    /* is gonna have to be called on every singlue update of a total for a user,
+       gonna need a version that updates an invoice as well.
+     */
+    public static void updateCurrentBill (int userId, double amount){
+        double oldAmount = 0;
+        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+            PreparedStatement stmt = conn.prepareStatement("SELECT current_bill FROM users WHERE user_id = ?");
+            PreparedStatement stmt2 = conn.prepareStatement("UPDATE users SET current_bill = ? WHERE user_id = ?")){
+            stmt.setInt(1,userId);
+            ResultSet rs = stmt.executeQuery();
+            oldAmount = rs.getDouble("current_bill");
+            stmt2.setDouble(1,oldAmount + amount);
+            stmt2.setInt(2,userId);
+            stmt2.executeUpdate();
+
+        }catch(SQLException e){
+            System.out.println(e);
+        }
+    }
 
 }

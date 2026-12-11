@@ -52,7 +52,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="rootWindow" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.pages.UserController">
+<StackPane fx:id="rootWindow" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="vet.db.pages.UserController">
    <children>
       <Group fx:id="rootGroup">
          <children>
@@ -243,7 +243,7 @@
                                                                   </HBox>
                                                                   <HBox alignment="TOP_RIGHT">
                                                                      <children>
-                                                                        <Button fx:id="updatePhone" alignment="TOP_RIGHT" mnemonicParsing="false" onAction="#updatePhone" prefHeight="25.0" prefWidth="56.0" text="Update" />
+                                                                        <Button fx:id="updatePhone" alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" onAction="#updatePhone" prefHeight="26.0" prefWidth="81.0" text="Update" />
                                                                      </children>
                                                                      <padding>
                                                                         <Insets right="15.0" />
