@@ -196,6 +196,7 @@ public class UserController implements Initializable {
         accountHolder.setText(user.firstName() + " " + user.lastName());
         phoneNumber.setText(user.phoneNumber());
         email.setText(user.email());
+        currentTotal.setText(String.format("$%.2f",user.currentBill()));
 
         //initiate list to get the pets.
         ArrayList<Integer> idList = User.getPatients(appState.getUser());
@@ -214,9 +215,12 @@ public class UserController implements Initializable {
 
 
 
+
     }
 
-    //Very simply lets user update their phone number. Could add a second number later.
+    /*Very simply lets user update their phone number. Could add a second number later.
+     Currently it double validates the phone number( checks again in updatePhoneNumber
+     */
     public void updatePhone(ActionEvent actionEvent) throws SQLException {
         if(!updatePressed) {
             updatePressed = true;
@@ -225,8 +229,9 @@ public class UserController implements Initializable {
             phoneParent.getChildren().set(index,updatePhoneEditor);
             updatePhone.setText("Confirm");
         }else{
-            if(validatePhone(updatePhoneEditor.getText())){
+            if(User.validatePhone(updatePhoneEditor.getText())){
                 //Run a update query and change the phone number.
+                User.updatePhoneNumber(User.getCurrentUserId(),updatePhoneEditor.getText());
                 phoneNumber.setText(updatePhoneEditor.getText());
                 updatePressed = false;
                 int index = phoneParent.getChildren().indexOf(updatePhoneEditor);
@@ -240,9 +245,7 @@ public class UserController implements Initializable {
         }
 
     }
-    public boolean validatePhone(String phone){
-        return phone.matches("\\d{3}-\\d{3}-\\d{4}");
-    }
+
 }
 
 

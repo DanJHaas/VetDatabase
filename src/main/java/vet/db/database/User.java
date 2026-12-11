@@ -60,6 +60,30 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         return true;
     }
 
+
+    //Checks the number is valid for a standard 000-000-0000 number and then
+    //it updates the number in the database.
+    public static void updatePhoneNumber(int userId,String phoneNumber){
+        if (validatePhone(phoneNumber)){
+            String sql = "UPDATE users SET phone_number = ? WHERE user_id = ?";
+            try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+                PreparedStatement stmt = conn.prepareStatement(sql);) {
+                stmt.setString(1,phoneNumber);
+                stmt.setInt(2,userId);
+                stmt.executeUpdate();
+                System.out.println("Updated");
+            } catch (SQLException e) {
+                System.out.println(e);
+            }
+
+        }else{
+            return;
+        }
+
+    }
+    public static boolean validatePhone(String phone){
+        return phone.matches("\\d{3}-\\d{3}-\\d{4}");
+    }
     public static User getUser(int userId) throws SQLException {
         String sql = "SELECT * FROM users WHERE user_id = ? ";
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
@@ -69,7 +93,6 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
             return fromRow(rs);
         }
     }
-
     //Returns a userId for
     public static int getCurrentUserId() throws SQLException {
         String sql="SELECT user_id FROM users WHERE username = ?";
@@ -80,7 +103,6 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
             return rs.getInt("user_id");
         }
     }
-
     public static ArrayList<Integer> getPatients(String username) throws SQLException {
         ArrayList<Integer> patients = new ArrayList<>();
         String sql = "SELECT patient_id FROM patients WHERE user_id = ? ";
