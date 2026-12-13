@@ -1,0 +1,182 @@
+package vet.db.pages;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import vet.db.database.Appointment;
+import vet.db.database.Database;
+import vet.db.database.Patient;
+import vet.db.database.User;
+import javafx.scene.control.TextArea;
+import java.sql.*;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class userTabController {
+    public Label email;
+    public Label username;
+    public HBox phoneParent;
+    public Label phoneNumber;
+    public Label petsLabel;
+    public VBox petsList;
+    public ListView<Patient> clientPets;
+    public Label accountHolder;
+    public VBox rightBox;
+    User user;
+    public void setUser(User user){this.user = user;
+        username.setText(user.username());
+        phoneNumber.setText(user.phoneNumber());
+        email.setText(user.email());
+        accountHolder.setText(user.firstName() + " " + user.lastName());
+        ObservableList<Patient> pets = FXCollections.observableArrayList();
+
+        String sql = "SELECT * FROM patients WHERE user_id = ? ";
+        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1,user.userId());
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()){
+                pets.add(Patient.fromRow(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        clientPets.setItems(pets);
+        clientPets.setCellFactory(c -> new ListCell<>(){
+            @Override
+            protected void updateItem(Patient patient, boolean empty){
+                super.updateItem(patient,empty);
+                setText(empty || patient == null ? null : patient.firstName());
+            }
+        });
+
+    }
+
+    //gets a list of all appointments and populates the right side of the page.
+    public void populateAppointments(MouseEvent mouseEvent) {
+        ArrayList<Appointment> appointments = new ArrayList<>();
+        Patient selected = clientPets.getSelectionModel().getSelectedItem();
+        //if none selected return
+        if (selected == null){
+            return;
+        }
+        rightBox.getChildren().clear();
+        String sql = "Select * FROM appointments WHERE patient_id = ?";
+        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+            PreparedStatement stmt = conn.prepareStatement(sql);){
+            stmt.setInt(1,selected.patientId());
+            ResultSet rs = stmt.executeQuery();
+            while(rs.next()){
+                appointments.add(Appointment.fromRow(rs));
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        //This creates a box on the right for every single appointment depending
+        //on the pet selected.
+        for (Appointment apt : appointments){
+            boolean editing = false;
+            VBox box = new VBox(10);
+
+            BorderPane dateCost = new BorderPane();
+
+            double aptCost = Appointment.getCost(apt);
+
+            Label bill = new Label(String.format("Bill: $%.2f",aptCost));
+
+            LocalDate d = Instant.ofEpochMilli(apt.dateTime())
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+            Label date = new Label("Date: " + d );
+            dateCost.setLeft(date);
+            dateCost.setRight(bill);
+            Label description = new Label(apt.summary());
+            HBox hbox = new HBox();
+            Button edit = new Button("Edit");
+            Button delete = new Button("Delete");
+            Button addInvoice = new Button("Add Invoice");
+            hbox.getChildren().addAll(edit,delete,addInvoice);
+            box.getChildren().addAll(dateCost,description,hbox);
+            box.setStyle("-fx-padding: 10;-fx-background-color: white; -fx-border-color: black; -fx-border-width: .5;");
+            VBox.setMargin(box,new Insets(0,0,10,0));
+            rightBox.getChildren().add(box);
+
+            //Handles editing a description for an appointment.
+            TextArea newText = new TextArea();
+            newText.setWrapText(true);
+            edit.setOnAction(c -> {
+                int index = box.getChildren().indexOf(description);
+                if(index >= 0) {
+                    newText.setText(description.getText());
+                    box.getChildren().set(index,newText);
+                    edit.setText("Confirm");
+                }else{
+                    description.setText(newText.getText());
+                    int textInd = box.getChildren().indexOf(newText);
+                    box.getChildren().set(textInd,description);
+                    edit.setText("Edit");
+                    Appointment.editSummary(apt,description.getText());
+                }
+            });
+
+            //handles deletion of an appointment
+            delete.setOnAction(c -> {
+                //create a popup menu confirmation before we delete an entire appointment.
+                BorderPane buttons = new BorderPane();
+                buttons.setPrefWidth(200);
+                buttons.setPrefHeight(100);
+                Button confirm = new Button("Confirm?");
+                Button cancel = new Button("Cancel");
+                buttons.setLeft(confirm);
+                buttons.setRight(cancel);
+                Scene newScene = new Scene(buttons);
+                Stage popup = new Stage();
+                popup.setScene(newScene);
+
+                cancel.setOnAction(l->{
+                    popup.close();
+                });
+
+                confirm.setOnAction(f->{
+                    String invoiceSQL = "DELETE FROM invoices WHERE appointment_id = ? ";
+                    String appointmentSql = "DELETE FROM appointments WHERE appointment_id =?";
+                    try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+                        PreparedStatement invoiceStmt = conn.prepareStatement(invoiceSQL);
+                        PreparedStatement appointmentStmt = conn.prepareStatement(appointmentSql)) {
+                        invoiceStmt.setInt(1,apt.appointmentId());
+                        invoiceStmt.executeUpdate();
+
+                        appointmentStmt.setInt(1,apt.appointmentId());
+                        appointmentStmt.executeUpdate();
+                        popup.close();
+                        //Could just manually go through the array changing indexes, this is easier.
+                        populateAppointments(mouseEvent);
+                    } catch (SQLException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                });
+
+                popup.show();
+
+            });
+
+        }
+    }
+}
