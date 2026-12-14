@@ -2,14 +2,10 @@ package vet.db.pages;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -18,13 +14,12 @@ import vet.db.database.Appointment;
 import vet.db.database.Database;
 import vet.db.database.Patient;
 import vet.db.database.User;
-import javafx.scene.control.TextArea;
+
 import java.sql.*;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class userTabController {
     public Label email;
@@ -36,6 +31,8 @@ public class userTabController {
     public ListView<Patient> clientPets;
     public Label accountHolder;
     public VBox rightBox;
+    public Button addAppointment;
+    public Button closeButton;
     User user;
     public void setUser(User user){this.user = user;
         username.setText(user.username());
@@ -66,8 +63,8 @@ public class userTabController {
 
     }
 
-    //gets a list of all appointments and populates the right side of the page.
-    public void populateAppointments(MouseEvent mouseEvent) {
+    ///gets a list of all appointments and populates the right side of the page.
+    public void populateAppointments() {
         ArrayList<Appointment> appointments = new ArrayList<>();
         Patient selected = clientPets.getSelectionModel().getSelectedItem();
         //if none selected return
@@ -88,10 +85,9 @@ public class userTabController {
             throw new RuntimeException(e);
         }
 
-        //This creates a box on the right for every single appointment depending
-        //on the pet selected.
+        ///This creates a box on the right for every single appointment depending
+        ///on the pet selected.
         for (Appointment apt : appointments){
-            boolean editing = false;
             VBox box = new VBox(10);
 
             BorderPane dateCost = new BorderPane();
@@ -99,14 +95,17 @@ public class userTabController {
             double aptCost = Appointment.getCost(apt);
 
             Label bill = new Label(String.format("Bill: $%.2f",aptCost));
+            long value = apt.dateTime();
 
-            LocalDate d = Instant.ofEpochMilli(apt.dateTime())
-                    .atZone(ZoneId.systemDefault())
+            //Had to look up how to do this. No idea how it works and might be worth
+            //to change something at some point but this does work.
+            LocalDate d = (value < 1_000_000) ? LocalDate.ofEpochDay(value): Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault())
                     .toLocalDate();
             Label date = new Label("Date: " + d );
             dateCost.setLeft(date);
             dateCost.setRight(bill);
             Label description = new Label(apt.summary());
+            description.setWrapText(true);
             HBox hbox = new HBox();
             Button edit = new Button("Edit");
             Button delete = new Button("Delete");
@@ -117,7 +116,8 @@ public class userTabController {
             VBox.setMargin(box,new Insets(0,0,10,0));
             rightBox.getChildren().add(box);
 
-            //Handles editing a description for an appointment.
+
+            ///Handles editing a description for an appointment.
             TextArea newText = new TextArea();
             newText.setWrapText(true);
             edit.setOnAction(c -> {
@@ -135,12 +135,12 @@ public class userTabController {
                 }
             });
 
-            //handles deletion of an appointment
+            ///handles deletion of an appointment
             delete.setOnAction(c -> {
                 //create a popup menu confirmation before we delete an entire appointment.
                 BorderPane buttons = new BorderPane();
                 buttons.setPrefWidth(200);
-                buttons.setPrefHeight(100);
+                buttons.setPrefHeight(50);
                 Button confirm = new Button("Confirm?");
                 Button cancel = new Button("Cancel");
                 buttons.setLeft(confirm);
@@ -166,17 +166,74 @@ public class userTabController {
                         appointmentStmt.executeUpdate();
                         popup.close();
                         //Could just manually go through the array changing indexes, this is easier.
-                        populateAppointments(mouseEvent);
+                        populateAppointments();
                     } catch (SQLException e) {
                         throw new RuntimeException(e);
                     }
 
                 });
-
                 popup.show();
-
             });
 
         }
+    }
+///Adds appointment and reloads the page if date not selected goes to today.
+    public void addAppointment(ActionEvent actionEvent) {
+        Patient selected = clientPets.getSelectionModel().getSelectedItem();
+        if(selected == null){
+            return;
+        }
+
+        VBox box = new VBox(10);
+
+        BorderPane dateCost = new BorderPane();
+
+        DatePicker date = new DatePicker();
+        dateCost.setLeft(date);
+        TextArea description = new TextArea();
+        description.setWrapText(true);
+        HBox hbox = new HBox();
+        Button confirm = new Button("Confirm");
+        Button delete = new Button("Delete");
+        hbox.getChildren().addAll(confirm,delete);
+        box.getChildren().addAll(dateCost,description,hbox);
+        box.setStyle("-fx-padding: 10;-fx-background-color: white; -fx-border-color: black; -fx-border-width: .5;");
+        VBox.setMargin(box,new Insets(0,0,10,0));
+        rightBox.getChildren().add(box);
+        LocalDate picked = date.getValue();
+        //adds the appointment to db and reloads appointments;
+        confirm.setOnAction(c->{
+            appointmentValidator(picked,description.getText(),selected.patientId());
+            populateAppointments();
+        });
+
+
+    }
+
+    ///Helper function for addAppointment that validates the passed data and executes update
+    private void appointmentValidator(LocalDate date,String summary,int patientId){
+        if (date == null){
+            date = LocalDate.now();
+        }
+        if(summary.isEmpty() || summary.isBlank()){
+            return;
+        }
+        String sql = "INSERT INTO appointments(employee_id,patient_id,summary,date_time) VALUES" +
+                " (?,?,?,?)";
+        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1,User.getCurrentUserId());
+            stmt.setInt(2,patientId);
+            stmt.setString(3,summary);
+            stmt.setLong(4,date.toEpochDay());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void closeTab(ActionEvent actionEvent) {
+
+
     }
 }

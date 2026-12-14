@@ -143,8 +143,12 @@ public class UserController implements Initializable {
                 HBox hbox = new HBox(15);
                 VBox leftBox = new VBox();
                 VBox rightBox = new VBox();
-                
-                LocalDate d = Instant.ofEpochMilli(apt.dateTime())
+
+                long value = apt.dateTime();
+
+                LocalDate d = (value < 1_000_000)
+                        ? LocalDate.ofEpochDay(value)
+                        : Instant.ofEpochMilli(value)
                         .atZone(ZoneId.systemDefault())
                         .toLocalDate();
 
