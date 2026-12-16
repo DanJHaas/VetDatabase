@@ -136,4 +136,35 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         }
     }
 
+    public static boolean usernameTaken(String username) {
+        String sql = "SELECT EXISTS(SELECT 1 FROM users WHERE username = ? COLLATE NOCASE)";
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to check username", e);
+        }
+    }
+
+    public static boolean validEmail(String email) {
+        if (email == null) return false;
+
+        String sql = "SELECT ? LIKE '_%@_%.com'";
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to validate email", e);
+        }
+    }
 }

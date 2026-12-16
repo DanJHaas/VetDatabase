@@ -76,7 +76,7 @@ public class EmployeeController implements Initializable {
     public void logOut(ActionEvent actionEvent) {
         appState.logout();
     }
-    private void openUserTab(User selected) throws IOException {
+    public void openUserTab(User selected) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/vet/db/pages/tab.fxml"));
         Parent newTab = loader.load();
 

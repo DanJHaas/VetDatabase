@@ -3,6 +3,7 @@ package vet.db.pages;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -18,6 +19,7 @@ import vet.db.database.Database;
 import vet.db.database.Patient;
 import vet.db.database.User;
 
+import java.io.IOException;
 import java.sql.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,6 +42,10 @@ public class userTabController {
     public Button addPatient;
     public TextField firstNameField;
     User user;
+
+    /// When opening a new tab launch a FXMLloader and grab this controller to set this field
+    /// Will then populate the list of pets and set up the user information.
+    /// @param user
     public void setUser(User user){this.user = user;
         username.setText(user.username());
         phoneNumber.setText(user.phoneNumber());
@@ -71,6 +77,7 @@ public class userTabController {
     }
 
     ///gets a list of all appointments and populates the right side of the page.
+    /// Inside many of the buttons are set with lambda functions and have been labeled.
     public void populateAppointments() {
         ArrayList<Appointment> appointments = new ArrayList<>();
         Patient selected = clientPets.getSelectionModel().getSelectedItem();
@@ -104,8 +111,8 @@ public class userTabController {
             Label bill = new Label(String.format("Bill: $%.2f",aptCost));
             long value = apt.dateTime();
 
-            //Had to look up how to do this. No idea how it works and might be worth
-            //to change something at some point but this does work.
+            ///Had to look up how to do this. No idea how it works and might be worth
+            ///to change something at some point but this does work.
             LocalDate d = (value < 1_000_000) ? LocalDate.ofEpochDay(value): Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault())
                     .toLocalDate();
             Label date = new Label("Date: " + d );
@@ -113,7 +120,7 @@ public class userTabController {
             dateCost.setRight(bill);
             Label description = new Label(apt.summary());
             description.setWrapText(true);
-            HBox hbox = new HBox();
+            HBox hbox = new HBox(7);
             Button edit = new Button("Edit");
             Button delete = new Button("Delete");
             Button addInvoice = new Button("Add Invoice");
@@ -160,19 +167,39 @@ public class userTabController {
                     popup.close();
                 });
 
+                ///
                 confirm.setOnAction(f->{
                     String invoiceSQL = "DELETE FROM invoices WHERE appointment_id = ? ";
                     String appointmentSql = "DELETE FROM appointments WHERE appointment_id =?";
+                    String getAptCost = "SELECT item_cost FROM invoices WHERE appointment_id = ?";
+                    String deleteCostSql = "UPDATE users SET current_bill = current_bill - ? WHERE user_id = ?";
                     try(Connection conn = DriverManager.getConnection(Database.dbUrl);
                         PreparedStatement invoiceStmt = conn.prepareStatement(invoiceSQL);
-                        PreparedStatement appointmentStmt = conn.prepareStatement(appointmentSql)) {
+                        PreparedStatement appointmentStmt = conn.prepareStatement(appointmentSql);
+                        PreparedStatement getAptCostStmt = conn.prepareStatement(getAptCost);
+                        PreparedStatement deleteCostStmt = conn.prepareStatement(deleteCostSql)) {
+
+                        ///First gets invoice amount and deletes it from user
+                        getAptCostStmt.setInt(1,apt.appointmentId());
+                        ResultSet rs = getAptCostStmt.executeQuery();
+                        double amount = 0;
+                        while(rs.next()){
+                            amount += rs.getDouble("item_cost");
+                        }
+                        deleteCostStmt.setDouble(1,amount);
+                        deleteCostStmt.setInt(2,user.userId());
+                        deleteCostStmt.executeUpdate();
+
+                        ///then deletes invoices and appointment
                         invoiceStmt.setInt(1,apt.appointmentId());
                         invoiceStmt.executeUpdate();
 
                         appointmentStmt.setInt(1,apt.appointmentId());
                         appointmentStmt.executeUpdate();
+
                         popup.close();
                         //Could just manually go through the array changing indexes, this is easier.
+
                         populateAppointments();
                     } catch (SQLException e) {
                         throw new RuntimeException(e);
@@ -182,9 +209,19 @@ public class userTabController {
                 popup.show();
             });
 
+            addInvoice.setOnAction(c -> {
+                try {
+                    addInvoice(apt,user);
+                    bill.setText( String.format("Bill: $%.2f",Appointment.getCost(apt)));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
         }
     }
-///Adds appointment and reloads the page if date not selected goes to today.
+
+
+    ///Adds appointment and reloads the page if date not selected goes to today.
     public void addAppointment(ActionEvent actionEvent) {
         Patient selected = clientPets.getSelectionModel().getSelectedItem();
         if(selected == null){
@@ -217,6 +254,7 @@ public class userTabController {
 
     }
 
+
     ///Helper function for addAppointment that validates the passed data and executes update
     private void appointmentValidator(LocalDate date,String summary,int patientId){
         if (date == null){
@@ -243,20 +281,19 @@ public class userTabController {
     /// Closes the tab if you press the close tab button
     /// @param actionEvent
     public void closeTab(ActionEvent actionEvent) {
-        Node node = (Node) actionEvent.getSource();
-        while(node != null && !(node instanceof TabPane)){
-            node = node.getParent();
-        }
+            TabPane tabPane = getTabPane();
 
-        if(node instanceof TabPane tabPane){
+
             Tab current = tabPane.getSelectionModel().getSelectedItem();
             tabPane.getTabs().remove(current);
             tabPane.getSelectionModel().select(0);
 
-        }
+
 
     }
 
+    /// Functionality for the addPatient Button.
+    /// @param actionEvent
     public void addPatient(ActionEvent actionEvent) {
         Stage popup = new Stage();
         VBox vBox = new VBox(10);
@@ -292,4 +329,31 @@ public class userTabController {
 
 
     }
+
+    /// Adds invoice to appointment.
+    /// @param apt
+    /// @param user
+    /// @throws IOException
+    public void addInvoice(Appointment apt,User user) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vet/db/pages/invoice-popup.fxml"));
+        Scene scene = new Scene(loader.load());
+        InvoicePopupController controller = loader.getController();
+        controller.setFields(apt,user);
+
+
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+
+    }
+    ///Gets the tabPane
+    public TabPane getTabPane(){
+        Node node = petsLabel;
+        while (node != null && !(node instanceof TabPane)) {
+            node = node.getParent();
+        }
+        return (TabPane) node;
+    }
 }
+
+

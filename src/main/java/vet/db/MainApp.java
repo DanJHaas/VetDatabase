@@ -13,6 +13,15 @@ import java.util.List;
 
 public class MainApp extends Application {
 
+    //TODO::1)Clean the db(take out unused items)
+    ///     2)Fix the date bug (likely in userTabController)
+    ///     3)Add refresh to repopulate the users
+    ///     4)When deleting an appointment should delete the Invoiced amount from total bill
+    ///     5)Tidy up some of the popup menus.
+    /// ****6)Add a viewable invoice page.*****
+
+
+
     public final static int appWidth = 960;
     public final static int appHeight = 540;
     private static Stage mainStage;
@@ -28,7 +37,7 @@ public class MainApp extends Application {
         mainStage = stage;
 
 
-//        populateDB();
+        populateDB();
 
 
         UIPage page = new UIPage("login");

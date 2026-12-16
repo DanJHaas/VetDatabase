@@ -1,18 +1,19 @@
 package vet.db.pages;
 
+import at.favre.lib.crypto.bcrypt.BCrypt;
 import javafx.event.ActionEvent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import vet.db.database.Database;
 import vet.db.database.User;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -33,15 +34,17 @@ public class NewUserController {
     /// This checks every parameter in the new-user.fxml page and verifies it
     /// breaking if an error occurs and sending the error message to the
     /// error label. Should check for no duplicate info for fields like username
-    ///
+    ///It then goes through and adds a patient to the user for each patient added
+    /// in the right menu.
     /// @param actionEvent
-    public void confirm(ActionEvent actionEvent) {
+    public void confirm(ActionEvent actionEvent) throws SQLException, IOException {
         String firstName = firstNameField.getText();
         String lastName = lastNameField.getText();
         String phoneNumber = phoneField.getText();
         String email = emailField.getText();
         String username = userField.getText();
         String pass = passwordField.getText();
+        String storedHash;
 
         if(firstName.isBlank()){
             errorLabel.setText("Invalid First Name");
@@ -55,28 +58,82 @@ public class NewUserController {
             errorLabel.setText("Invalid Phone Number");
             return;
         }
-        //TODO:: Write a email validator that checks email ends in @ and .com
-        if(email.isBlank()){
+
+        if(email.isBlank() || !User.validEmail(email)){
             errorLabel.setText("Invalid Email");
             return;
         }
-        /*TODO:: Write a validator that querys the db for a username that is the same
-            :returning false if it finds it. */
         if(username.isBlank()){
             errorLabel.setText("Invalid Username");
+            return;
+        }else if(User.usernameTaken(username)){
+            errorLabel.setText("Username Taken");
             return;
         }
         if(pass == null){
             errorLabel.setText("Invalid Password");
             return;
         }else{
+            byte[] hash = BCrypt.with(BCrypt.Version.VERSION_2Y).hash(12, pass.getBytes(StandardCharsets.UTF_8));
+            storedHash = new String(hash, StandardCharsets.UTF_8);
         }
-        /*String sql = "INSERT INTO users(first_name,last_name,username,";
-        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
-            PreparedStatement stmt = conn.prepareStatement()) {
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }*/
+        String sql = "INSERT INTO users(first_name,last_name,username,password_hash,phone_number,email) VALUES (?,?,?,?,?,?)";
+        String petSql = "INSERT INTO patients(user_id,first_name) VALUES (?,?)";
+        int id;
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl)) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                stmt.setString(1, firstName);
+                stmt.setString(2, lastName);
+                stmt.setString(3, username);
+                stmt.setString(4, storedHash);
+                stmt.setString(5, phoneNumber);
+                stmt.setString(6, email);
+                stmt.executeUpdate();
+
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (!keys.next()) throw new SQLException("No user ID returned");
+                    id = keys.getInt(1);
+                }
+            }
+
+            try (PreparedStatement stmt = conn.prepareStatement(petSql)) {
+                for (String pet : pets) {
+                    stmt.setInt(1, id);
+                    stmt.setString(2, pet);
+                    stmt.executeUpdate();
+                }
+            }
+
+            conn.commit();
+        }
+
+        Node node = (Node) actionEvent.getSource();
+        while(node != null && !(node instanceof TabPane)){
+            node = node.getParent();
+        }
+
+
+        if(node instanceof TabPane tabPane){
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/vet/db/pages/tab.fxml"));
+            Parent newTab = loader.load();
+
+            ///Gets user using id previously used for petSql
+            userTabController controller = loader.getController();
+            controller.setUser(User.getUser(id));
+
+            Tab tab = new Tab(firstName +" "+lastName,newTab);
+            tabPane.getTabs().add(tab);
+
+            Tab current = tabPane.getSelectionModel().getSelectedItem();
+            tabPane.getTabs().remove(current);
+            tabPane.getSelectionModel().select(tab);
+
+
+        }
+
 
 
     }

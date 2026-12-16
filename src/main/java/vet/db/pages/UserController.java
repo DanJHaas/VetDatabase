@@ -169,20 +169,6 @@ public class UserController implements Initializable {
 
                 //TODO::Make a html printable popup of a invoice and a version for a total invoice for overview.
                 invoice.setOnAction(event -> {
-                    //open a popup window to a invoice
-                    //1)create a invoice fxml
-                    //2)create a invoiceFxml controller
-                    //3)pass it an invoice record to handle all of the query/info
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/vet/db/pages/invoice-popup.fxml"));
-                    Scene scene = null;
-                    try {
-                        scene = new Scene(loader.load());
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    Stage stage = new Stage();
-                    stage.setScene(scene);
-                    stage.show();
                 });
             }
 

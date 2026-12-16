@@ -69,7 +69,8 @@ CREATE TABLE invoices(
     invoice_id    	    INTEGER PRIMARY KEY AUTOINCREMENT,
     appointment_id 	    INTEGER,
     item_id 		    INTEGER,
-    items_used     		INTEGER NOT NULL,
+    items_used     		INTEGER,
+    description         VARCHAR(100),
     item_cost     		DOUBLE NOT NULL,
     FOREIGN KEY (appointment_id) REFERENCES appointments(appointment_id),
     FOREIGN KEY (item_id) REFERENCES items(item_id)
