@@ -4,8 +4,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -33,6 +36,9 @@ public class userTabController {
     public VBox rightBox;
     public Button addAppointment;
     public Button closeButton;
+    public AnchorPane parent;
+    public Button addPatient;
+    public TextField firstNameField;
     User user;
     public void setUser(User user){this.user = user;
         username.setText(user.username());
@@ -52,6 +58,7 @@ public class userTabController {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        ///Populates just the name of the pet.
         clientPets.setItems(pets);
         clientPets.setCellFactory(c -> new ListCell<>(){
             @Override
@@ -72,7 +79,7 @@ public class userTabController {
             return;
         }
         rightBox.getChildren().clear();
-        String sql = "Select * FROM appointments WHERE patient_id = ?";
+        String sql = "Select * FROM appointments WHERE patient_id = ? ORDER BY date_time";
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
             PreparedStatement stmt = conn.prepareStatement(sql);){
             stmt.setInt(1,selected.patientId());
@@ -232,7 +239,56 @@ public class userTabController {
         }
     }
 
+
+    /// Closes the tab if you press the close tab button
+    /// @param actionEvent
     public void closeTab(ActionEvent actionEvent) {
+        Node node = (Node) actionEvent.getSource();
+        while(node != null && !(node instanceof TabPane)){
+            node = node.getParent();
+        }
+
+        if(node instanceof TabPane tabPane){
+            Tab current = tabPane.getSelectionModel().getSelectedItem();
+            tabPane.getTabs().remove(current);
+            tabPane.getSelectionModel().select(0);
+
+        }
+
+    }
+
+    public void addPatient(ActionEvent actionEvent) {
+        Stage popup = new Stage();
+        VBox vBox = new VBox(10);
+        HBox box = new HBox(10);
+        Label patientName = new Label("Enter Patient Name: ");
+        TextField field = new TextField();
+        Button confirm = new Button("Confirm");
+        vBox.setAlignment(Pos.CENTER);
+        box.setAlignment(Pos.CENTER);
+        box.getChildren().addAll(patientName,field);
+        vBox.getChildren().addAll(box,confirm);
+        Scene scene = new Scene(vBox);
+        popup.setScene(scene);
+        popup.show();
+
+        confirm.setOnAction(c ->{
+            String sql = "INSERT INTO patients(user_id,first_name) VALUES (?,?)";
+            try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1,user.userId());
+                stmt.setString(2,field.getText());
+                stmt.executeUpdate();
+                popup.close();
+                setUser(user);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+
+
+
 
 
     }

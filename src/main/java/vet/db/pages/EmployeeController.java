@@ -23,6 +23,7 @@ public class EmployeeController implements Initializable {
     public VBox apt2;
     public ListView<User> clientList;
     public TabPane tabPane;
+    public Button createNewUser;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -83,6 +84,15 @@ public class EmployeeController implements Initializable {
         controller.setUser(selected);
 
         Tab tab = new Tab(selected.firstName() + " " + selected.lastName(), newTab);
+        tabPane.getTabs().add(tab);
+        tabPane.getSelectionModel().select(tab);
+    }
+
+    public void createNewUser(ActionEvent actionEvent) throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/vet/db/pages/new-user.fxml"));
+
+        Tab tab = new Tab("New User",loader.load());
         tabPane.getTabs().add(tab);
         tabPane.getSelectionModel().select(tab);
     }

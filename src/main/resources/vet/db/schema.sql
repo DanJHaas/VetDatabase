@@ -50,7 +50,7 @@ CREATE TABLE patients(
     patient_id         	INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id			   	INTEGER,
     first_name      	VARCHAR(50) NOT NULL,
-    last_name       	VARCHAR(50),
+    last_name           VARCHAR(50),
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 
 );
@@ -76,6 +76,6 @@ CREATE TABLE invoices(
 );
 
 
--- INSERT INTO clinics(name, address, phone_number) VALUES 
+-- INSERT INTO clinics(name, address, phone_number) VALUES
 -- ('pet central', '312 makeitup ave', '111-555-5555'),
 -- ('care palace', '342 parade st', '222-555-5555');

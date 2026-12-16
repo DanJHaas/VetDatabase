@@ -166,6 +166,8 @@ public class UserController implements Initializable {
                 hbox.setStyle("-fx-background-color: white; -fx-border-color: gray; -fx-border-width: 4; -fx-border-style: solid;");
                 vbox.getChildren().add(hbox);
 
+
+                //TODO::Make a html printable popup of a invoice and a version for a total invoice for overview.
                 invoice.setOnAction(event -> {
                     //open a popup window to a invoice
                     //1)create a invoice fxml
