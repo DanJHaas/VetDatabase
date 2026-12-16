@@ -22,14 +22,19 @@ public record Patient(int patientId, int userId, String firstName, String lastNa
 
     public static String getPatientName(int patientId) throws SQLException{
         String sql = "SELECT first_name,last_name FROM patients WHERE patient_id = ?";
-        String name;
+
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
             PreparedStatement stmt = conn.prepareStatement(sql);){
             stmt.setInt(1,patientId);
             ResultSet rs = stmt.executeQuery();
-            name = rs.getString("first_name") + " " + rs.getString("last_name");
+            String first_name = rs.getString("first_name");
+            String last_name = rs.getString("last_name");
+            if (last_name == null || last_name.isBlank()){
+                return first_name;
+            }else{
+                return first_name + " " + last_name;
+            }
         }
-        return name;
     }
 
 }

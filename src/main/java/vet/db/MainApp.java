@@ -1,13 +1,26 @@
 package vet.db;
 
+import at.favre.lib.crypto.bcrypt.BCrypt;
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
+import vet.db.pages.UIPage;
 import vet.db.database.*;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
 public class MainApp extends Application {
+
+    //TODO::1)Clean the db(take out unused items)
+    ///     2)Fix the date bug (likely in userTabController)
+    ///     3)Add refresh to repopulate the users
+    ///     4)When deleting an appointment should delete the Invoiced amount from total bill
+    ///     5)Tidy up some of the popup menus.
+    /// ****6)Add a viewable invoice page.*****
+
+
 
     public final static int appWidth = 960;
     public final static int appHeight = 540;
@@ -20,8 +33,26 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) {
+
         mainStage = stage;
 
+
+        populateDB();
+
+
+        UIPage page = new UIPage("login");
+        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
+
+
+        stage.setMinWidth(appWidth);
+        stage.setMinHeight(appHeight);
+        appState.switchPage(AppState.pageLogin);
+        //stage.setScene(sc);
+        //stage.show();
+
+    }
+
+    private void populateDB() {
         // example database query and update
         Database.tryParseSchema("schema.sql");
         Clinic.add("pet central", "312 makeitup ave", "111-555-5555");
@@ -72,41 +103,6 @@ public class MainApp extends Application {
         Invoice.add(2, 1, 2, 0.50);
         Invoice.add(3, 5, 1, 0.75);
         Invoice.add(4, 6, 2, 6.00);
-
-        // when doing table joins then you can create a custom record for passing the data around
-        List<Clinic> listOfThings = Database.query("SELECT * FROM clinics", Clinic::fromRow);
-
-        for (Clinic clinic : listOfThings) {
-            System.out.println(clinic.clinicId());
-            System.out.println(clinic.name());
-            System.out.println(clinic.address());
-            System.out.println(clinic.phoneNumber());
-        }
-
-        System.out.println(new Date("11/12/2026").getTime());
-
-
-//        String password = "Password1";
-//        String password_wrong = "Password1";
-//
-//        byte[] hash = BCrypt.with(BCrypt.Version.VERSION_2Y).hash(12, password.getBytes(StandardCharsets.UTF_8));
-//        String storedHash = new String(hash, StandardCharsets.UTF_8);
-//        System.out.println(storedHash);
-//
-//        BCrypt.Result result = BCrypt.verifyer(BCrypt.Version.VERSION_2Y).verify(password_wrong.getBytes(StandardCharsets.UTF_8), storedHash.getBytes(StandardCharsets.UTF_8));
-//        System.out.println(result.verified);
-
-
-//        UIPage page = new UIPage("login");
-//        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
-
-
-        stage.setMinWidth(appWidth);
-        stage.setMinHeight(appHeight);
-        appState.switchPage(AppState.pageLogin);
-//        stage.setScene(sc);
-//        stage.show();
-
     }
 
     public static void main(String[] args) {

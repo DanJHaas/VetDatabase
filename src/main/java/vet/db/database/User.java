@@ -59,7 +59,29 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
 
         return true;
     }
+    //Checks the number is valid for a standard 000-000-0000 number and then
+    //it updates the number in the database.
+    public static void updatePhoneNumber(int userId,String phoneNumber){
+        if (validatePhone(phoneNumber)){
+            String sql = "UPDATE users SET phone_number = ? WHERE user_id = ?";
+            try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+                PreparedStatement stmt = conn.prepareStatement(sql);) {
+                stmt.setString(1,phoneNumber);
+                stmt.setInt(2,userId);
+                stmt.executeUpdate();
+                System.out.println("Updated");
+            } catch (SQLException e) {
+                System.out.println(e);
+            }
 
+        }else{
+            return;
+        }
+
+    }
+    public static boolean validatePhone(String phone){
+        return phone.matches("\\d{3}-\\d{3}-\\d{4}");
+    }
     public static User getUser(int userId) throws SQLException {
         String sql = "SELECT * FROM users WHERE user_id = ? ";
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
@@ -69,9 +91,8 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
             return fromRow(rs);
         }
     }
-
     //Returns a userId for
-    private static int getCurrentUserId() throws SQLException {
+    public static int getCurrentUserId() throws SQLException {
         String sql="SELECT user_id FROM users WHERE username = ?";
         try(Connection conn = DriverManager.getConnection(Database.dbUrl);
             PreparedStatement stmt = conn.prepareStatement(sql)){
@@ -80,7 +101,6 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
             return rs.getInt("user_id");
         }
     }
-
     public static ArrayList<Integer> getPatients(String username) throws SQLException {
         ArrayList<Integer> patients = new ArrayList<>();
         String sql = "SELECT patient_id FROM patients WHERE user_id = ? ";
@@ -95,4 +115,56 @@ public record User(int userId, int clinicId, String firstName, String lastName, 
         return patients;
     }
 
+
+    /* is gonna have to be called on every singlue update of a total for a user,
+       gonna need a version that updates an invoice as well.
+     */
+    public static void updateCurrentBill (int userId, double amount){
+        double oldAmount = 0;
+        try(Connection conn = DriverManager.getConnection(Database.dbUrl);
+            PreparedStatement stmt = conn.prepareStatement("SELECT current_bill FROM users WHERE user_id = ?");
+            PreparedStatement stmt2 = conn.prepareStatement("UPDATE users SET current_bill = ? WHERE user_id = ?")){
+            stmt.setInt(1,userId);
+            ResultSet rs = stmt.executeQuery();
+            oldAmount = rs.getDouble("current_bill");
+            stmt2.setDouble(1,oldAmount + amount);
+            stmt2.setInt(2,userId);
+            stmt2.executeUpdate();
+
+        }catch(SQLException e){
+            System.out.println(e);
+        }
+    }
+
+    public static boolean usernameTaken(String username) {
+        String sql = "SELECT EXISTS(SELECT 1 FROM users WHERE username = ? COLLATE NOCASE)";
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to check username", e);
+        }
+    }
+
+    public static boolean validEmail(String email) {
+        if (email == null) return false;
+
+        String sql = "SELECT ? LIKE '_%@_%.com'";
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to validate email", e);
+        }
+    }
 }
