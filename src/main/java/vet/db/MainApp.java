@@ -8,6 +8,10 @@ import vet.db.pages.UIPage;
 import vet.db.database.*;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
@@ -28,7 +32,14 @@ public class MainApp extends Application {
         mainStage = stage;
         // example database query and update
 
-//        populateDB();
+//         populateDB();
+
+        //TODO::1)Clean the db(take out unused items) (just ignore what we dont use)
+        ///     2)Fix the date bug (likely in userTabController) (DONE)
+        ///     3)Add refresh to repopulate the users (DONE)
+        ///     4)When deleting an appointment should delete the Invoiced amount from total bill (DONE)
+        ///     5)Tidy up some of the popup menus. (Its better)
+        /// ****6)Add a viewable invoice page.***** (I added a Receipt)
 
 
         UIPage page = new UIPage("login");
@@ -90,6 +101,21 @@ public class MainApp extends Application {
         Invoice.add(2, 1, 2, 0.50);
         Invoice.add(3, 5, 1, 0.75);
         Invoice.add(4, 6, 2, 6.00);
+
+        String billSql = """
+        UPDATE users SET current_bill = current_bill + (
+            SELECT COALESCE(SUM(i.item_cost * MAX(COALESCE(i.items_used, 1), 1)), 0)
+            FROM invoices i
+            JOIN appointments a ON a.appointment_id = i.appointment_id
+            JOIN patients p ON p.patient_id = a.patient_id
+            WHERE p.user_id = users.user_id)
+        """;
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(billSql)) {
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static void main(String[] args) {

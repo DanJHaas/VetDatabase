@@ -163,6 +163,11 @@
                                                       </VBox>
                                                    </content>
                                                 </ScrollPane>
+                                                <Button fx:id="refreshBtn" mnemonicParsing="false" onAction="#refresh" text="Refresh" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="10.0">
+                                                   <cursor>
+                                                      <Cursor fx:constant="HAND" />
+                                                   </cursor>
+                                                </Button>
                                              </children>
                                           </AnchorPane>
                                        </content>

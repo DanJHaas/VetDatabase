@@ -151,63 +151,18 @@ public class userTabController {
 
             ///handles deletion of an appointment
             delete.setOnAction(c -> {
-                //create a popup menu confirmation before we delete an entire appointment.
-                BorderPane buttons = new BorderPane();
-                buttons.setPrefWidth(200);
-                buttons.setPrefHeight(50);
-                Button confirm = new Button("Confirm?");
-                Button cancel = new Button("Cancel");
-                buttons.setLeft(confirm);
-                buttons.setRight(cancel);
-                Scene newScene = new Scene(buttons);
-                Stage popup = new Stage();
-                popup.setScene(newScene);
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                alert.setTitle("Delete Appointment");
+                alert.setHeaderText("Delete this appointment?");
+                alert.setContentText("Its invoices will also be removed from the bill.");
 
-                cancel.setOnAction(l->{
-                    popup.close();
-                });
-
-                ///
-                confirm.setOnAction(f->{
-                    String invoiceSQL = "DELETE FROM invoices WHERE appointment_id = ? ";
-                    String appointmentSql = "DELETE FROM appointments WHERE appointment_id =?";
-                    String getAptCost = "SELECT item_cost FROM invoices WHERE appointment_id = ?";
-                    String deleteCostSql = "UPDATE users SET current_bill = current_bill - ? WHERE user_id = ?";
-                    try(Connection conn = DriverManager.getConnection(Database.dbUrl);
-                        PreparedStatement invoiceStmt = conn.prepareStatement(invoiceSQL);
-                        PreparedStatement appointmentStmt = conn.prepareStatement(appointmentSql);
-                        PreparedStatement getAptCostStmt = conn.prepareStatement(getAptCost);
-                        PreparedStatement deleteCostStmt = conn.prepareStatement(deleteCostSql)) {
-
-                        ///First gets invoice amount and deletes it from user
-                        getAptCostStmt.setInt(1,apt.appointmentId());
-                        ResultSet rs = getAptCostStmt.executeQuery();
-                        double amount = 0;
-                        while(rs.next()){
-                            amount += rs.getDouble("item_cost");
-                        }
-                        deleteCostStmt.setDouble(1,amount);
-                        deleteCostStmt.setInt(2,user.userId());
-                        deleteCostStmt.executeUpdate();
-
-                        ///then deletes invoices and appointment
-                        invoiceStmt.setInt(1,apt.appointmentId());
-                        invoiceStmt.executeUpdate();
-
-                        appointmentStmt.setInt(1,apt.appointmentId());
-                        appointmentStmt.executeUpdate();
-
-                        popup.close();
-                        //Could just manually go through the array changing indexes, this is easier.
-
-                        populateAppointments();
-                    } catch (SQLException e) {
-                        throw new RuntimeException(e);
-                    }
-
-                });
-                popup.show();
+                if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                    deleteAppointment(apt);
+                    populateAppointments();
+                }
             });
+
+
 
             addInvoice.setOnAction(c -> {
                 try {
@@ -244,10 +199,9 @@ public class userTabController {
         box.setStyle("-fx-padding: 10;-fx-background-color: white; -fx-border-color: black; -fx-border-width: .5;");
         VBox.setMargin(box,new Insets(0,0,10,0));
         rightBox.getChildren().add(box);
-        LocalDate picked = date.getValue();
         //adds the appointment to db and reloads appointments;
         confirm.setOnAction(c->{
-            appointmentValidator(picked,description.getText(),selected.patientId());
+            appointmentValidator(date.getValue(), description.getText(), selected.patientId());
             populateAppointments();
         });
 
@@ -295,40 +249,32 @@ public class userTabController {
     /// Functionality for the addPatient Button.
     /// @param actionEvent
     public void addPatient(ActionEvent actionEvent) {
-        Stage popup = new Stage();
-        VBox vBox = new VBox(10);
-        HBox box = new HBox(10);
-        Label patientName = new Label("Enter Patient Name: ");
-        TextField field = new TextField();
-        Button confirm = new Button("Confirm");
-        vBox.setAlignment(Pos.CENTER);
-        box.setAlignment(Pos.CENTER);
-        box.getChildren().addAll(patientName,field);
-        vBox.getChildren().addAll(box,confirm);
-        Scene scene = new Scene(vBox);
-        popup.setScene(scene);
-        popup.show();
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Add Patient");
+        dialog.setHeaderText("Add a new patient");
+        dialog.setContentText("Patient name:");
 
-        confirm.setOnAction(c ->{
-            String sql = "INSERT INTO patients(user_id,first_name) VALUES (?,?)";
-            try(Connection conn = DriverManager.getConnection(Database.dbUrl);
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
-                stmt.setInt(1,user.userId());
-                stmt.setString(2,field.getText());
-                stmt.executeUpdate();
-                popup.close();
-                setUser(user);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        });
-
-
-
-
-
-
+        dialog.showAndWait()
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .ifPresent(name -> {
+                    insertPatient(name);
+                    setUser(user); // reload the pet list
+                });
     }
+
+    private void insertPatient(String name) {
+        String sql = "INSERT INTO patients(user_id, first_name) VALUES (?, ?)";
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, user.userId());
+            stmt.setString(2, name);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     /// Adds invoice to appointment.
     /// @param apt
@@ -343,7 +289,7 @@ public class userTabController {
 
         Stage stage = new Stage();
         stage.setScene(scene);
-        stage.show();
+        stage.showAndWait();
 
     }
     ///Gets the tabPane
@@ -353,6 +299,44 @@ public class userTabController {
             node = node.getParent();
         }
         return (TabPane) node;
+    }
+
+
+    private void deleteAppointment(Appointment apt) {
+        String billSql = """
+        UPDATE users
+        SET current_bill = current_bill - (
+            SELECT COALESCE(SUM(item_cost * MAX(COALESCE(items_used, 1), 1)), 0)
+            FROM invoices
+            WHERE appointment_id = ?)
+        WHERE user_id = ?
+        """;
+        String invoiceSql = "DELETE FROM invoices WHERE appointment_id = ?";
+        String appointmentSql = "DELETE FROM appointments WHERE appointment_id = ?";
+
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl)) {
+            conn.setAutoCommit(false); // all three succeed, or none are saved
+
+            try (PreparedStatement billStmt = conn.prepareStatement(billSql);
+                 PreparedStatement invoiceStmt = conn.prepareStatement(invoiceSql);
+                 PreparedStatement appointmentStmt = conn.prepareStatement(appointmentSql)) {
+
+                // subtract first, while the invoices still exist
+                billStmt.setInt(1, apt.appointmentId());
+                billStmt.setInt(2, user.userId());
+                billStmt.executeUpdate();
+
+                invoiceStmt.setInt(1, apt.appointmentId());
+                invoiceStmt.executeUpdate();
+
+                appointmentStmt.setInt(1, apt.appointmentId());
+                appointmentStmt.executeUpdate();
+
+                conn.commit();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
 

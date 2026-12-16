@@ -24,15 +24,16 @@ public class EmployeeController implements Initializable {
     public ListView<User> clientList;
     public TabPane tabPane;
     public Button createNewUser;
+    ObservableList<User> users = FXCollections.observableArrayList();
+
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-    loadClients();
+        loadClients();
 
     }
 
     public void loadClients(){
-        ObservableList<User> users = FXCollections.observableArrayList();
         String sql = """
         SELECT u.*
         FROM users u
@@ -95,6 +96,11 @@ public class EmployeeController implements Initializable {
         Tab tab = new Tab("New User",loader.load());
         tabPane.getTabs().add(tab);
         tabPane.getSelectionModel().select(tab);
+    }
+
+    public void refresh(ActionEvent actionEvent) {
+        users.clear();
+        loadClients();
     }
 }
 
