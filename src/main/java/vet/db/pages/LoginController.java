@@ -1,7 +1,7 @@
 package vet.db.pages;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import vet.db.AppState;
 import vet.db.database.User;
@@ -14,22 +14,18 @@ public class LoginController {
     @FXML
     private TextField usernameTF;
     @FXML
-    private TextField passwordTF;
+    private PasswordField passwordTF;
     @FXML
     private Button submitButton;
     private final UIPage mainPage = new UIPage("main");
 
-    /* ON entering a correct password and username it switches the loader to the main page.
-       Can and will make this better, is just a proof of concept until we have users and such.
-       The way it parses and gets information is clunky but it does work
-       TODO::I did put a users table in the db to test this so we will have to drop that
-     */
+
 
     @FXML
     private void loginSubmit() {
         String username = usernameTF.getText();
         String password = passwordTF.getText();
-        boolean BYPASS_LOGIN = true;
+        boolean BYPASS_LOGIN = false;
 
         if((username.isBlank() || password.isBlank()) && !BYPASS_LOGIN) {
             System.out.println("No username or password entered");
