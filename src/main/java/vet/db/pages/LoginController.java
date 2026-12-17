@@ -27,10 +27,11 @@ public class LoginController {
     private void loginSubmit() {
         String username = usernameTF.getText();
         String password = passwordTF.getText();
-        boolean BYPASS_LOGIN = true;
+        boolean BYPASS_LOGIN = false;
 
         if((username.isBlank() || password.isBlank()) && !BYPASS_LOGIN) {
-            System.out.println("No username or password entered");
+//            System.out.println("No username or password entered");
+            errorLabel.setText("No username or password entered");
             return;
         }
 

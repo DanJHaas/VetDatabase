@@ -43,7 +43,7 @@ public class MainApp extends Application {
 
 
         UIPage page = new UIPage("login");
-        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
+//        Scene sc = new Scene(page.getPage(), appWidth, appHeight);
 
 
         stage.setMinWidth(appWidth);
