@@ -1,5 +1,16 @@
 package vet.db.database;
 
+import javafx.geometry.HPos;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.stage.Stage;
+
 import java.sql.*;
 import java.util.Locale;
 
@@ -48,6 +59,78 @@ public record Appointment(int appointmentId, int employeeId, int patientId, Stri
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static void showReceipt(Appointment apt) {
+        String sql = """
+            SELECT COALESCE(it.item_name, i.description, 'Service') AS name,
+                   MAX(COALESCE(i.items_used, 1), 1) AS qty,
+                   i.item_cost AS price
+            FROM invoices i
+            LEFT JOIN items it ON it.item_id = i.item_id
+            WHERE i.appointment_id = ?
+            ORDER BY i.invoice_id
+            """;
+
+        GridPane grid = new GridPane();
+        grid.setHgap(20);
+        grid.setVgap(8);
+        grid.setPadding(new Insets(20));
+
+        ColumnConstraints nameCol = new ColumnConstraints();
+        nameCol.setHgrow(Priority.ALWAYS);
+        ColumnConstraints qtyCol = new ColumnConstraints();
+        qtyCol.setHalignment(HPos.RIGHT);
+        ColumnConstraints costCol = new ColumnConstraints();
+        costCol.setHalignment(HPos.RIGHT);
+        grid.getColumnConstraints().addAll(nameCol, qtyCol, costCol);
+
+        String bold = "-fx-font-weight: bold;";
+        Label itemHeader = new Label("Item");
+        Label qtyHeader = new Label("Qty");
+        Label costHeader = new Label("Cost");
+        itemHeader.setStyle(bold);
+        qtyHeader.setStyle(bold);
+        costHeader.setStyle(bold);
+        grid.addRow(0, itemHeader, qtyHeader, costHeader);
+        grid.add(new Separator(), 0, 1, 3, 1);
+
+        int row = 2;
+        double total = 0;
+        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, apt.appointmentId());
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                int qty = rs.getInt("qty");
+                double cost = rs.getDouble("price") * qty;
+                total += cost;
+
+                Label name = new Label(rs.getString("name"));
+                name.setWrapText(true);
+                grid.addRow(row++, name,
+                        new Label(String.valueOf(qty)),
+                        new Label(String.format("$%.2f", cost)));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        grid.add(new Separator(), 0, row++, 3, 1);
+        Label totalText = new Label("TOTAL");
+        Label totalCost = new Label(String.format("$%.2f", total));
+        totalText.setStyle(bold);
+        totalCost.setStyle(bold);
+        grid.add(totalText, 0, row);
+        grid.add(totalCost, 2, row);
+
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.setFitToWidth(true);
+
+        Stage stage = new Stage();
+        stage.setTitle("Receipt");
+        stage.setScene(new Scene(scroll, 450, 400));
+        stage.show();
     }
 
 }

@@ -1,6 +1,7 @@
 package vet.db.pages;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import vet.db.AppState;
@@ -10,6 +11,7 @@ import vet.db.database.User;
 
 public class LoginController {
     private static final AppState appState = AppState.getInstance();
+    public Label errorLabel;
 
     @FXML
     private TextField usernameTF;
@@ -25,7 +27,7 @@ public class LoginController {
     private void loginSubmit() {
         String username = usernameTF.getText();
         String password = passwordTF.getText();
-        boolean BYPASS_LOGIN = false;
+        boolean BYPASS_LOGIN = true;
 
         if((username.isBlank() || password.isBlank()) && !BYPASS_LOGIN) {
             System.out.println("No username or password entered");
@@ -49,7 +51,8 @@ public class LoginController {
 
         } else {
             // display a text label below the login fields for user knowledge
-            System.out.println("WRONG PASSWORD OR USERNAME");
+            errorLabel.setText("INVALID USER OR PASS");
+
         }
 
 

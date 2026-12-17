@@ -124,11 +124,16 @@ public class userTabController {
             Button edit = new Button("Edit");
             Button delete = new Button("Delete");
             Button addInvoice = new Button("Add Invoice");
-            hbox.getChildren().addAll(edit,delete,addInvoice);
+            Button viewInvoices = new Button("View Invoices");
+            hbox.getChildren().addAll(edit,delete,addInvoice,viewInvoices);
             box.getChildren().addAll(dateCost,description,hbox);
             box.setStyle("-fx-padding: 10;-fx-background-color: white; -fx-border-color: black; -fx-border-width: .5;");
             VBox.setMargin(box,new Insets(0,0,10,0));
             rightBox.getChildren().add(box);
+            viewInvoices.setOnAction(c->{
+                Appointment.showReceipt(apt);
+
+            });
 
 
             ///Handles editing a description for an appointment.

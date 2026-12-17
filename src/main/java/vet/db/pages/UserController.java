@@ -141,9 +141,9 @@ public class UserController implements Initializable {
             //Create all the information ie;
             ArrayList<Appointment> appointments = getAppointments(i);
             for(Appointment apt : appointments){
-                HBox hbox = new HBox(15);
-                VBox leftBox = new VBox();
-                VBox rightBox = new VBox();
+                HBox hbox = new HBox(20);
+                VBox leftBox = new VBox(10);
+                VBox rightBox = new VBox(10);
 
                 long value = apt.dateTime();
 
@@ -155,11 +155,21 @@ public class UserController implements Initializable {
 
                 Label date = new Label("Date: " + d);
                 Label description = new Label("Appointment Description: " + apt.summary());
+                description.setWrapText(true);
+                description.setStyle("-fx-font-size: 15px; -fx-padding: 5 5 5 0;");
+                date.setStyle("-fx-font-weight: bold;-fx-font-size: 12px;");
+
+                leftBox.setMinWidth(0);
+                HBox.setHgrow(leftBox, Priority.ALWAYS);
+                description.setWrapText(true);
+
                 User emp = Employee.getEmployee(apt.employeeId());
                 Label employee = new Label("Attending Employee: " + emp.firstName() + " " +
                         emp.lastName());
+                employee.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
 
                 Button invoice = new Button("Appointment Invoice");
+                invoice.setMinWidth(Region.USE_PREF_SIZE);
 
                 rightBox.getChildren().add(invoice);
                 leftBox.getChildren().addAll(date,description,employee);
@@ -168,7 +178,7 @@ public class UserController implements Initializable {
                 vbox.getChildren().add(hbox);
 
 
-                invoice.setOnAction(event -> showReceipt(apt));
+                invoice.setOnAction(event -> Appointment.showReceipt(apt));
             }
 
 
@@ -231,78 +241,6 @@ public class UserController implements Initializable {
 
         }
 
-    }
-
-    private void showReceipt(Appointment apt) {
-        String sql = """
-            SELECT COALESCE(it.item_name, i.description, 'Service') AS name,
-                   MAX(COALESCE(i.items_used, 1), 1) AS qty,
-                   i.item_cost AS price
-            FROM invoices i
-            LEFT JOIN items it ON it.item_id = i.item_id
-            WHERE i.appointment_id = ?
-            ORDER BY i.invoice_id
-            """;
-
-        GridPane grid = new GridPane();
-        grid.setHgap(20);
-        grid.setVgap(8);
-        grid.setPadding(new Insets(20));
-
-        ColumnConstraints nameCol = new ColumnConstraints();
-        nameCol.setHgrow(Priority.ALWAYS);
-        ColumnConstraints qtyCol = new ColumnConstraints();
-        qtyCol.setHalignment(HPos.RIGHT);
-        ColumnConstraints costCol = new ColumnConstraints();
-        costCol.setHalignment(HPos.RIGHT);
-        grid.getColumnConstraints().addAll(nameCol, qtyCol, costCol);
-
-        String bold = "-fx-font-weight: bold;";
-        Label itemHeader = new Label("Item");
-        Label qtyHeader = new Label("Qty");
-        Label costHeader = new Label("Cost");
-        itemHeader.setStyle(bold);
-        qtyHeader.setStyle(bold);
-        costHeader.setStyle(bold);
-        grid.addRow(0, itemHeader, qtyHeader, costHeader);
-        grid.add(new Separator(), 0, 1, 3, 1);
-
-        int row = 2;
-        double total = 0;
-        try (Connection conn = DriverManager.getConnection(Database.dbUrl);
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, apt.appointmentId());
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                int qty = rs.getInt("qty");
-                double cost = rs.getDouble("price") * qty;
-                total += cost;
-
-                Label name = new Label(rs.getString("name"));
-                name.setWrapText(true);
-                grid.addRow(row++, name,
-                        new Label(String.valueOf(qty)),
-                        new Label(String.format("$%.2f", cost)));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        grid.add(new Separator(), 0, row++, 3, 1);
-        Label totalText = new Label("TOTAL");
-        Label totalCost = new Label(String.format("$%.2f", total));
-        totalText.setStyle(bold);
-        totalCost.setStyle(bold);
-        grid.add(totalText, 0, row);
-        grid.add(totalCost, 2, row);
-
-        ScrollPane scroll = new ScrollPane(grid);
-        scroll.setFitToWidth(true);
-
-        Stage stage = new Stage();
-        stage.setTitle("Receipt");
-        stage.setScene(new Scene(scroll, 450, 400));
-        stage.show();
     }
 
 }
