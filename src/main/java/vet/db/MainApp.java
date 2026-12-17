@@ -32,7 +32,7 @@ public class MainApp extends Application {
         mainStage = stage;
         // example database query and update
 
-//         populateDB();
+        populateDB();
 
         //TODO::1)Clean the db(take out unused items) (just ignore what we dont use)
         ///     2)Fix the date bug (likely in userTabController) (DONE)
